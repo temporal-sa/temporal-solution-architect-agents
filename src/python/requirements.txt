@@ -1,0 +1,8 @@
+# Python agent worker dependencies
+temporalio>=1.20.0,<2
+
+# Optional: Microsoft Entra ID auth for Azure OpenAI or Claude in Microsoft Foundry (AZURE_OPENAI_AUTH=entra or ANTHROPIC_AUTH=entra)
+# azure-identity>=1.19
+
+# Optional: run the unit tests in src/python/tests
+# pytest>=8

@@ -1,0 +1,301 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "summary",
+    "workload_type",
+    "functional",
+    "non_functional",
+    "constraints",
+    "assumptions",
+    "open_questions",
+    "integrations",
+    "availability",
+    "security",
+    "scale",
+    "tags"
+  ],
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "workload_type": {
+      "type": "string"
+    },
+    "functional": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "category",
+          "text",
+          "priority",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "FR-01, FR-02 ... or NFR-01, NFR-02 ..."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "application",
+              "workflow",
+              "integration",
+              "notifications",
+              "analytics",
+              "data",
+              "streaming",
+              "devices",
+              "ai"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "Testable / measurable statement"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "must",
+              "should",
+              "could"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "input",
+              "derived"
+            ]
+          }
+        }
+      }
+    },
+    "non_functional": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "category",
+          "text",
+          "priority",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "FR-01, FR-02 ... or NFR-01, NFR-02 ..."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "availability",
+              "dr",
+              "performance",
+              "scalability",
+              "security",
+              "compliance",
+              "observability",
+              "cost",
+              "responsible_ai",
+              "resilience",
+              "workflow",
+              "data",
+              "general"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "Testable / measurable statement"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "must",
+              "should",
+              "could"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "input",
+              "derived"
+            ]
+          }
+        }
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "integrations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "availability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_sla",
+        "sla_basis_points",
+        "rto_minutes",
+        "rpo_minutes",
+        "multi_region",
+        "notes"
+      ],
+      "properties": {
+        "target_sla": {
+          "type": "string"
+        },
+        "sla_basis_points": {
+          "type": "integer",
+          "description": "9995 for 99.95%, 0 if unknown"
+        },
+        "rto_minutes": {
+          "type": "integer",
+          "description": "-1 if unknown"
+        },
+        "rpo_minutes": {
+          "type": "integer",
+          "description": "-1 if unknown"
+        },
+        "multi_region": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "compliance",
+        "data_classification",
+        "identity",
+        "network_isolation",
+        "encryption",
+        "notes"
+      ],
+      "properties": {
+        "compliance": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "data_classification": {
+          "type": "string",
+          "enum": [
+            "internal",
+            "confidential",
+            "restricted"
+          ]
+        },
+        "identity": {
+          "type": "string"
+        },
+        "network_isolation": {
+          "type": "boolean"
+        },
+        "encryption": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "scale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "users",
+        "peak_load",
+        "latency_target",
+        "data_volume"
+      ],
+      "properties": {
+        "users": {
+          "type": "string"
+        },
+        "peak_load": {
+          "type": "string"
+        },
+        "latency_target": {
+          "type": "string"
+        },
+        "data_volume": {
+          "type": "string"
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "pci",
+          "hipaa",
+          "pii",
+          "regulated",
+          "high_availability",
+          "mission_critical",
+          "multi_region",
+          "burst_scale",
+          "event_streaming",
+          "iot",
+          "ai",
+          "ml",
+          "low_latency",
+          "analytics",
+          "internal",
+          "mobile",
+          "legacy_integration",
+          "cost_sensitive",
+          "notifications",
+          "long_running_process",
+          "strict_rpo",
+          "cmk",
+          "data_residency",
+          "long_retention",
+          "teams",
+          "global",
+          "batch"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "markdown"
+  ],
+  "properties": {
+    "markdown": {
+      "type": "string",
+      "description": "GitHub-flavoured Markdown for the requested section, starting with a level-2 heading"
+    }
+  }
+}

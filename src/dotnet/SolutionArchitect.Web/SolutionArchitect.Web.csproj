@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>SolutionArchitect.Web</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SolutionArchitect.Contracts\SolutionArchitect.Contracts.csproj" />
+    <ProjectReference Include="..\SolutionArchitect.Workflows\SolutionArchitect.Workflows.csproj" />
+  </ItemGroup>
+</Project>

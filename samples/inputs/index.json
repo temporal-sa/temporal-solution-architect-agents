@@ -1,0 +1,37 @@
+[
+  {
+    "id": "retail-order-platform",
+    "title": "Omnichannel Order Management Platform",
+    "industry": "Retail",
+    "file": "retail-order-platform.md",
+    "highlights": ["99.95% + region loss", "Black Friday 10x burst", "PCI DSS", "On-prem ERP"]
+  },
+  {
+    "id": "pharmacy-refill-service",
+    "title": "Prescription Refill & Pickup Notification Service",
+    "industry": "Healthcare",
+    "file": "pharmacy-refill-service.md",
+    "highlights": ["HIPAA / PHI audit trail", "72-hour refill workflows", "Hybrid connectivity"]
+  },
+  {
+    "id": "realtime-fraud-scoring",
+    "title": "Real-Time Card Fraud Scoring",
+    "industry": "Financial services",
+    "file": "realtime-fraud-scoring.md",
+    "highlights": ["99.99% active-active", "<50 ms p99", "20k TPS streaming"]
+  },
+  {
+    "id": "enterprise-knowledge-assistant",
+    "title": "Enterprise Knowledge Assistant (RAG)",
+    "industry": "Cross-industry / AI",
+    "file": "enterprise-knowledge-assistant.md",
+    "highlights": ["Microsoft Foundry + Azure OpenAI", "Private only", "Responsible AI"]
+  },
+  {
+    "id": "iot-cold-chain-monitoring",
+    "title": "Cold-Chain IoT Telemetry Monitoring",
+    "industry": "Logistics / Manufacturing",
+    "file": "iot-cold-chain-monitoring.md",
+    "highlights": ["50k devices", "60-second alerting", "2-year retention"]
+  }
+]

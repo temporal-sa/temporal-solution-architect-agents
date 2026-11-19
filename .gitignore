@@ -1,0 +1,20 @@
+# local runtime state (dev-server database, logs, pid files)
+.run/
+.env
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

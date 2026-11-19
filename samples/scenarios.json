@@ -1,0 +1,195 @@
+[
+  {
+    "id": "happy-path",
+    "name": "Golden path",
+    "category": "baseline",
+    "tagline": "Watch all five agents collaborate: requirements → design ↔ WAF loop → approval → documentation.",
+    "sample_id": "retail-order-platform",
+    "options": {},
+    "chaos": [],
+    "what_to_watch": [
+      "The .NET workflow calls Python and .NET agents by name on separate Task Queues",
+      "After every design, two Azure tool calls (region availability and pricing) run in parallel as their own Activities",
+      "The Architect ↔ WAF loop repeats until the WAF score reaches the pass mark (usually 2 or 3 iterations)",
+      "Each design round is a child workflow with its own history in the Temporal UI",
+      "Click any stage's ↗ link to see the exact Activity, inputs and outputs in the Temporal UI"
+    ]
+  },
+  {
+    "id": "python-worker-crash",
+    "name": "Python agent worker crashes mid-review",
+    "category": "failure",
+    "tagline": "The Python worker is killed after the WAF Review Agent has finished some of its 5 pillars.",
+    "sample_id": "retail-order-platform",
+    "options": {},
+    "chaos": [
+      {
+        "worker": "python-agents",
+        "stage": "waf_review",
+        "version": 1,
+        "delay_seconds": 3,
+        "min_checkpoints": 1,
+        "restart_after_seconds": 6
+      }
+    ],
+    "what_to_watch": [
+      "Requirements, design v1 and its Azure checks are NOT re-run: their results are already in the event history",
+      "Temporal notices the dead worker via heartbeat timeout (~10s) and schedules attempt 2",
+      "Attempt 2 resumes from the heartbeat checkpoint: pillars already reviewed are reused, so only the unfinished model calls are paid for again",
+      "The workflow continues as if nothing happened"
+    ]
+  },
+  {
+    "id": "orchestrator-crash",
+    "name": "Orchestrator (workflow) worker crashes",
+    "category": "failure",
+    "tagline": "The .NET worker running the workflow itself is killed during the first WAF review.",
+    "sample_id": "retail-order-platform",
+    "options": {},
+    "chaos": [
+      {
+        "worker": "orchestrator",
+        "stage": "waf_review",
+        "version": 1,
+        "delay_seconds": 3,
+        "restart_after_seconds": 10
+      }
+    ],
+    "what_to_watch": [
+      "The WAF Review Agent keeps running on the Python worker: agents don't depend on the orchestrator process",
+      "The UI falls back to cached state: queries need a workflow worker, but no progress is lost",
+      "On restart the workflow replays its history in milliseconds and picks up the finished WAF result",
+      "No agent or Azure call is executed twice"
+    ]
+  },
+  {
+    "id": "dotnet-agent-crash",
+    "name": ".NET agent worker crashes while writing docs",
+    "category": "failure",
+    "tagline": "The .NET agent worker dies in the very last step, part-way through the architecture document.",
+    "sample_id": "retail-order-platform",
+    "options": {
+      "latency_scale_pct": 70
+    },
+    "chaos": [
+      {
+        "worker": "dotnet-agents",
+        "stage": "documentation",
+        "version": 0,
+        "delay_seconds": 3,
+        "min_checkpoints": 3,
+        "restart_after_seconds": 6
+      }
+    ],
+    "what_to_watch": [
+      "Minutes of upstream work (requirements, every design iteration, Azure checks, policy check, approval) are preserved",
+      "The worker is killed once 3 document sections are checkpointed; attempt 2 reuses them and writes only the rest",
+      "The publish-to-Azure-Storage step runs after the document is complete, exactly once",
+      "Same pattern works for any long-running tool call or agent step"
+    ]
+  },
+  {
+    "id": "flaky-apis",
+    "name": "Flaky model and Azure APIs",
+    "category": "ai",
+    "tagline": "Model calls hit 429s, timeouts and malformed JSON; Azure APIs throttle and go briefly unavailable. Nobody writes retry code.",
+    "sample_id": "realtime-fraud-scoring",
+    "options": {
+      "failures": [
+        {
+          "agent": "requirements",
+          "kind": "invalid_output",
+          "attempts": 1
+        },
+        {
+          "agent": "architect",
+          "kind": "rate_limit",
+          "attempts": 2
+        },
+        {
+          "agent": "waf_review",
+          "kind": "timeout",
+          "attempts": 1
+        },
+        {
+          "agent": "azure_cost",
+          "kind": "throttled",
+          "attempts": 2
+        },
+        {
+          "agent": "azure_policy",
+          "kind": "unavailable",
+          "attempts": 1
+        }
+      ]
+    },
+    "chaos": [],
+    "what_to_watch": [
+      "Each failure is retried with backoff by the Activity retry policy; only the failed step runs again",
+      "Invalid model output is just another retryable failure",
+      "The Azure pricing call is throttled (HTTP 429) twice and retried on its own: the architect's model call is not repeated",
+      "Retry policies, timeouts and non-retryable error types live in one place: AgentActivityOptions.cs",
+      "Open the Requirements Activity in the Temporal UI to see each failed attempt and its error"
+    ]
+  },
+  {
+    "id": "policy-blocks-approval",
+    "name": "Azure Policy blocks approval",
+    "category": "baseline",
+    "tagline": "The design passes its WAF review, but the Azure Policy check returns a deny, so the workflow sends it back for another round.",
+    "sample_id": "retail-order-platform",
+    "options": {
+      "simulated_policy_violation_rounds": 1
+    },
+    "chaos": [],
+    "what_to_watch": [
+      "In round 1 the azure_policy_check activity reports a deny (customer-managed keys required), injected by this scenario",
+      "A deny blocks approval in plain workflow code, whatever the Approval Agent concludes: guardrails live in code, not in a prompt",
+      "The violation and its remediation go back to the Architect as feedback, and round 2 runs as a second child workflow",
+      "The Approval tab shows both policy evaluations; the document records why the design changed"
+    ]
+  },
+  {
+    "id": "human-in-the-loop",
+    "name": "Human sign-off (durable wait)",
+    "category": "human",
+    "tagline": "The workflow pauses for an architect's approval. Kill every worker while it waits, then approve.",
+    "sample_id": "enterprise-knowledge-assistant",
+    "options": {
+      "require_human_approval": true
+    },
+    "chaos": [],
+    "what_to_watch": [
+      "The workflow waits on a durable condition - it can wait for minutes or months",
+      "Kill all workers while it waits: nothing is lost and nothing is consuming compute",
+      "Approve or request changes from the UI - it is a Temporal Update with a synchronous acknowledgement",
+      "'Request changes' sends the design back for another round with your comments"
+    ],
+    "manual_steps": [
+      "When the run reaches 'Human sign-off', click 'Kill all workers' (optional)",
+      "Click 'Start all workers', then Approve or Request changes in the sign-off panel"
+    ]
+  },
+  {
+    "id": "total-outage",
+    "name": "Total outage: every worker dies",
+    "category": "failure",
+    "tagline": "All three worker processes are killed while the first design is being produced, and come back 12 seconds later.",
+    "sample_id": "iot-cold-chain-monitoring",
+    "options": {},
+    "chaos": [
+      {
+        "worker": "all",
+        "stage": "architect",
+        "version": 1,
+        "delay_seconds": 3,
+        "restart_after_seconds": 12
+      }
+    ],
+    "what_to_watch": [
+      "With every worker gone, the run is simply paused: its state lives in the Temporal Service",
+      "When the workers return they re-poll their Task Queues; the finished Requirements Agent result is reused and design v1 is retried",
+      "This is the same behaviour you get during deployments, node drains or a pod eviction"
+    ]
+  }
+]

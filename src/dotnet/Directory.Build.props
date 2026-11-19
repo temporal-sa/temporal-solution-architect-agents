@@ -1,0 +1,19 @@
+<Project>
+  <!--
+    Shared build settings. The target framework defaults to .NET 10 (current LTS).
+    To build with another SDK run e.g.:  dotnet build -p:DemoTargetFramework=net8.0
+    (scripts/democtl.py picks the right value automatically from the installed SDKs).
+    Note: XML comments must not contain two consecutive hyphens.
+  -->
+  <PropertyGroup>
+    <DemoTargetFramework Condition="'$(DemoTargetFramework)' == ''">net10.0</DemoTargetFramework>
+    <TargetFramework>$(DemoTargetFramework)</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS1591;CA1707;CA1848</NoWarn>
+    <TemporalioVersion>1.22.0</TemporalioVersion>
+    <!-- Run on a newer .NET runtime when the targeted one is not installed (for example only .NET 11 present). -->
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+</Project>

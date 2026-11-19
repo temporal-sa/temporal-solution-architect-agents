@@ -1,0 +1,188 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "summary",
+    "pattern",
+    "primary_region",
+    "secondary_region",
+    "components",
+    "data_flows",
+    "decisions",
+    "practices",
+    "changes_from_previous",
+    "addressed_findings",
+    "est_monthly_cost_usd"
+  ],
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "pattern": {
+      "type": "string"
+    },
+    "primary_region": {
+      "type": "string",
+      "description": "Azure region display name, e.g. East US 2"
+    },
+    "secondary_region": {
+      "type": "string",
+      "description": "Empty string when single-region"
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "name",
+          "service",
+          "layer",
+          "sku",
+          "purpose",
+          "serves",
+          "addresses"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "short_snake_case id, unique"
+          },
+          "name": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string",
+            "description": "Azure service name, e.g. Azure Cosmos DB"
+          },
+          "layer": {
+            "type": "string",
+            "enum": [
+              "edge",
+              "compute",
+              "data",
+              "integration",
+              "ai",
+              "analytics",
+              "network",
+              "security",
+              "operations",
+              "resilience"
+            ]
+          },
+          "sku": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "serves": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Requirement ids this component addresses"
+          }
+        }
+      }
+    },
+    "data_flows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "target",
+          "label"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "component key, or users / devices / onprem"
+          },
+          "target": {
+            "type": "string",
+            "description": "component key, or onprem"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "decision",
+          "rationale",
+          "alternatives",
+          "related_findings"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "alternatives": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "related_findings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "practices": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "changes_from_previous": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "addressed_findings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "est_monthly_cost_usd": {
+      "type": "integer"
+    }
+  }
+}

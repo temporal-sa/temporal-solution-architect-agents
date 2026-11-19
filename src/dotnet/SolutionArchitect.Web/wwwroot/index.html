@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solution Architect Agents on Temporal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 27H3Z' fill='none' stroke='%232557D6' stroke-width='3'/%3E%3Ctext x='16' y='24' font-size='11' text-anchor='middle' font-family='sans-serif' font-weight='700' fill='%2315233B'%3EA%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 29 27H3Z"/><text x="16" y="24">A</text></svg>
+      <div>
+        <h1>Solution Architect Agents</h1>
+        <p class="brand-sub">Durable multi-agent architecture pipeline on Temporal</p>
+      </div>
+    </div>
+    <div class="topbar-meta" id="topbar-meta"></div>
+  </header>
+
+  <div class="layout" id="layout">
+    <!-- ───────────────── left: start a run ───────────────── -->
+    <aside class="setup" id="setup" aria-label="Start a run">
+      <div class="setup-head">
+        <h2>Start a run</h2>
+        <button class="icon-btn" id="collapse-setup" title="Hide this panel" aria-label="Hide the start-a-run panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+        </button>
+      </div>
+
+      <fieldset class="scenario-list" id="scenario-list">
+        <legend>Scenario</legend>
+      </fieldset>
+
+      <div class="scenario-detail" id="scenario-detail"></div>
+
+      <details class="input-block" id="input-block">
+        <summary>Business input: <span id="input-source" class="muted"></span></summary>
+        <label class="field">
+          <span>Sample</span>
+          <select id="sample-select"></select>
+        </label>
+        <label class="field">
+          <span>Requirements text for the Requirements Agent</span>
+          <textarea id="business-input" rows="12" spellcheck="false"></textarea>
+        </label>
+      </details>
+
+      <details class="input-block">
+        <summary>Run options</summary>
+        <div class="options-grid">
+          <label class="field"><span>WAF pass score</span><input id="opt-pass" type="number" min="50" max="100" value="80"></label>
+          <label class="field"><span>Iterations per round</span><input id="opt-iterations" type="number" min="1" max="8" value="4"></label>
+          <label class="field"><span>Design rounds</span><input id="opt-rounds" type="number" min="1" max="5" value="3"></label>
+          <label class="field" title="Latency of the mocked Azure APIs (and of the agents when LLM_PROVIDER=mock). Real model calls take as long as they take."><span>Simulated latency</span>
+            <select id="opt-speed">
+              <option value="50">Short (½)</option>
+              <option value="100" selected>Normal</option>
+              <option value="160">Long (presenting)</option>
+            </select>
+          </label>
+          <label class="field"><span>Heartbeat timeout (s)</span><input id="opt-heartbeat" type="number" min="3" max="60" value="10"></label>
+          <label class="check"><input id="opt-human" type="checkbox"> Require human sign-off</label>
+        </div>
+      </details>
+
+      <p class="config-warning" id="config-warning" role="status" hidden></p>
+      <button class="btn primary wide" id="start-run">Start run</button>
+      <p class="form-message" id="start-message" role="status"></p>
+
+      <section class="recent">
+        <h3>Recent runs</h3>
+        <ul id="recent-runs" class="recent-list"></ul>
+      </section>
+    </aside>
+
+    <button class="setup-rail" id="expand-setup" aria-label="Show the start-a-run panel" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      <span>New run</span>
+    </button>
+
+    <!-- ───────────────── center: the drawing ───────────────── -->
+    <main class="sheet" id="sheet">
+      <div class="empty" id="empty-state">
+        <h2>Pick a scenario and start a run</h2>
+        <p>Each run is one durable Temporal workflow. A .NET orchestrator calls five AI agents (backed by a real model) and a set of mocked Azure APIs, all running as activities in .NET and Python workers. Kill any of those workers at any point to see what happens.</p>
+      </div>
+
+      <div id="run-area" hidden>
+        <section class="title-block" id="title-block" aria-label="Run details"></section>
+        <section class="schematic" id="schematic" aria-label="Agent pipeline"></section>
+        <p class="narration" id="narration" aria-live="polite"></p>
+        <section class="signoff" id="signoff" hidden></section>
+        <section class="ledger" id="ledger"></section>
+
+        <nav class="tabs" role="tablist" id="tabs">
+          <button role="tab" data-tab="timeline" aria-selected="true">Timeline</button>
+          <button role="tab" data-tab="requirements">Requirements</button>
+          <button role="tab" data-tab="design">Design</button>
+          <button role="tab" data-tab="review">WAF review</button>
+          <button role="tab" data-tab="approval">Approval</button>
+          <button role="tab" data-tab="document">Document</button>
+        </nav>
+        <section class="tab-panel" id="tab-panel" role="tabpanel"></section>
+      </div>
+    </main>
+
+    <!-- ───────────────── right: workers ───────────────── -->
+    <aside class="plant" aria-label="Workers">
+      <div class="plant-head">
+        <h2>Workers</h2>
+        <div class="btn-row">
+          <button class="btn small danger" data-worker-action="kill" data-worker="all">Kill all</button>
+          <button class="btn small" data-worker-action="start" data-worker="all">Start all</button>
+        </div>
+      </div>
+      <div id="workers"></div>
+
+      <section class="chaos-plan" id="chaos-plan" hidden></section>
+
+      <section class="logs">
+        <div class="logs-head">
+          <h3>Worker output</h3>
+          <div class="seg" id="log-tabs" role="tablist"></div>
+        </div>
+        <pre id="log-output" class="log-output" tabindex="0"></pre>
+      </section>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
