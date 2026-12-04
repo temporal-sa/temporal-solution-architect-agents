@@ -1,0 +1,21 @@
+# Lists this repo on the SA Dashboard. Only title and authors are required.
+title: Solution Architect Agents
+authors: [chainlynx]
+summary: >-
+  Five AI agents (requirements, Azure design, a WAF review loop, approval, documentation)
+  run as Activities across .NET and Python workers, on Claude or OpenAI with mocked Azure
+  APIs. Kill any worker mid-run from the UI and watch the run resume from its heartbeat
+  checkpoint without repeating a finished model call.
+screenshot: docs/images/solution-architect-agents-dashboard.png
+kind: demo
+sdks: [dotnet, python]
+features: [child-workflows, heartbeats, queries, updates, human-in-the-loop]
+tags: [ai-agents, multi-agent, ui, chaos, azure]
+deployment: [local, temporal-cloud]
+links:
+  runbook: https://gh.ali360.cloudns.ch/temporal-sa/temporal-solution-architect-agents/blob/HEAD/docs/DEMO-RUNBOOK.md
+  docs: https://gh.ali360.cloudns.ch/temporal-sa/temporal-solution-architect-agents/blob/HEAD/docs/ARCHITECTURE.md
+quickstart: |
+  cp .env.example .env    # add ANTHROPIC_API_KEY, or set LLM_PROVIDER=mock
+  ./demo doctor
+  ./demo up
